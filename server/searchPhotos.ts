@@ -1,4 +1,4 @@
-import type { Gallery, PhotoList } from "./photoStorage.ts"
+import { rotationOf, type Gallery, type PhotoList } from "./photoStorage.ts"
 
 const nameSearchTerm = /name:(?<name>[^ ]+)/
 const albumSearchTerm = /album:(?<album>[^ ]+)/
@@ -26,9 +26,12 @@ export const searchPhotos = async (
   })
   const start = (page - 1) * pageSize
   return {
-    matches: filtered
-      .slice(start, start + pageSize)
-      .map(({ name, frontMatter: { url, video } }) => ({ name, url, video })),
+    matches: filtered.slice(start, start + pageSize).map(({ name, frontMatter }) => ({
+      name,
+      url: frontMatter.url,
+      video: frontMatter.video,
+      rotate: rotationOf(frontMatter),
+    })),
     total: filtered.length,
   }
 }

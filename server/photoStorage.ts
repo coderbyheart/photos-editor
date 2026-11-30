@@ -7,7 +7,12 @@ export type PhotoListItem = {
   name: string
   url: string
   video?: { youtube: string }
+  rotate?: number
 }
+
+/** The rotation stored in a photo's front matter, if valid */
+export const rotationOf = (frontMatter: Record<string, unknown>): number | undefined =>
+  typeof frontMatter.rotate === "number" ? frontMatter.rotate : undefined
 
 export type PhotoList = {
   matches: PhotoListItem[]
@@ -25,6 +30,8 @@ export type PhotoFrontMatter = {
   size?: number
   image?: { width: number; height: number }
   video?: { youtube: string }
+  /** Clockwise rotation in degrees to apply when displaying the photo */
+  rotate?: 90 | 180 | 270
   [key: string]: unknown
 }
 

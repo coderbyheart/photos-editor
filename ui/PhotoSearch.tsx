@@ -2,6 +2,7 @@ import type { FunctionalComponent } from "preact"
 import type { RoutableProps } from "preact-router"
 import { Link as RouterLink } from "preact-router/match"
 import { useEffect, useState } from "preact/hooks"
+import { rotationOf } from "./rotation.ts"
 
 type LinkProps = Parameters<typeof RouterLink>[0] & { href: string }
 const Link = RouterLink as (props: LinkProps) => ReturnType<typeof RouterLink>
@@ -12,6 +13,7 @@ type PhotoMatch = {
   name: string
   url: string
   video?: { youtube: string }
+  rotate?: number
 }
 
 type PhotoListResponse = {
@@ -158,13 +160,7 @@ export const PhotoSearch: FunctionalComponent<RoutableProps> = () => {
   )
 }
 
-const PhotoThumb = ({
-  photo,
-  onDeleted,
-}: {
-  photo: { name: string; url: string; video?: { youtube: string } }
-  onDeleted: () => void
-}) => {
+const PhotoThumb = ({ photo, onDeleted }: { photo: PhotoMatch; onDeleted: () => void }) => {
   const [checked, setChecked] = useState<boolean>(false)
   return (
     <div style={{ float: "left", position: "relative" }}>
@@ -208,7 +204,7 @@ const PhotoThumb = ({
           <img
             key={photo.url}
             src={`${photo.url}?w=250&h=250&fm=webp&fit=thumb&q=50`}
-            style={{ width: "250px" }}
+            style={{ width: "250px", transform: `rotate(${rotationOf(photo.rotate)}deg)` }}
           />
         )}
       </Link>

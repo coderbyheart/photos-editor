@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks"
 import { AlbumCart } from "./AlbumCart.tsx"
 import { DeleteButton } from "./DeleteButton.tsx"
 import { PhotoMap } from "./PhotoMap.tsx"
+import { isQuarterTurn, rotateBy, rotationOf, type Rotation } from "./rotation.ts"
 
 type LoadedPhoto = {
   name: string
@@ -17,9 +18,87 @@ type LoadedPhoto = {
     size?: number
     image?: { width: number; height: number }
     video?: { youtube: string }
+    rotate?: 90 | 180 | 270
   }
   takenAt: null
 }
+
+const previewWidth = 500
+
+/**
+ * Shows the photo rotated as it will be displayed on the photos page.
+ *
+ * For quarter turns, the box swaps the photo's aspect ratio, so the rotated photo fits into it.
+ */
+const RotatedPreview = ({ url, rotate }: { url: string; rotate?: number }) => {
+  const [ratio, setRatio] = useState<number>() // width / height of the unrotated photo
+  const r = rotationOf(rotate)
+  if (!isQuarterTurn(r)) {
+    return (
+      <img
+        src={`${url}?w=${previewWidth}&fm=webp`}
+        style={{ width: `${previewWidth}px`, transform: `rotate(${r}deg)` }}
+      />
+    )
+  }
+  // The rotated photo is as tall as the unrotated photo is wide
+  const height = ratio !== undefined ? previewWidth * ratio : previewWidth
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: `${previewWidth}px`,
+        height: `${height}px`,
+        overflow: "hidden",
+      }}
+    >
+      <img
+        src={`${url}?w=${Math.round(height)}&fm=webp`}
+        onLoad={(e) => {
+          const { naturalWidth, naturalHeight } = e.currentTarget
+          if (naturalHeight > 0) setRatio(naturalWidth / naturalHeight)
+        }}
+        style={{
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          width: `${height}px`,
+          transform: `translate(-50%, -50%) rotate(${r}deg)`,
+        }}
+      />
+    </div>
+  )
+}
+
+const RotateButtons = ({
+  rotate,
+  onRotate,
+}: {
+  rotate?: number
+  onRotate: (rotate: Rotation) => void
+}) => (
+  <div class="d-flex align-items-center mb-2">
+    <span class="me-2">Rotation: {rotationOf(rotate)}°</span>
+    <div class="btn-group" role="group" aria-label="Rotate photo">
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        title="Rotate 90° counterclockwise"
+        onClick={() => onRotate(rotateBy(rotate, -1))}
+      >
+        ↺
+      </button>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        title="Rotate 90° clockwise"
+        onClick={() => onRotate(rotateBy(rotate, 1))}
+      >
+        ↻
+      </button>
+    </div>
+  </div>
+)
 
 const LastGeoButton = ({ onClick }: { onClick: (geo: { lat: number; lng: number }) => void }) => {
   const lastGeo = localStorage.getItem("geo")
@@ -150,6 +229,17 @@ export const Photo = ({
       frontMatter: {
         ...photo.frontMatter,
         title,
+      },
+    })
+  }
+
+  const setRotate = (rotate: Rotation) => {
+    setPhoto({
+      ...photo,
+      frontMatter: {
+        ...photo.frontMatter,
+        // Do not store a rotation of 0
+        rotate: rotate === 0 ? undefined : rotate,
       },
     })
   }
@@ -395,11 +485,14 @@ export const Photo = ({
           <div class="d-flex">
             <div key={photoId}>
               {photo?.frontMatter?.url !== undefined && (
-                <img
-                  key={photo.frontMatter.url}
-                  src={`${photo.frontMatter.url}?w=500&fm=webp`}
-                  style={{ width: "500px" }}
-                />
+                <>
+                  <RotateButtons rotate={photo.frontMatter.rotate} onRotate={setRotate} />
+                  <RotatedPreview
+                    key={photo.frontMatter.url}
+                    url={photo.frontMatter.url}
+                    rotate={photo.frontMatter.rotate}
+                  />
+                </>
               )}
               {photo?.frontMatter?.video !== undefined && (
                 <iframe
