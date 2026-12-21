@@ -41,7 +41,7 @@
     "oxlint": "1.96.0",
     "preact": "11.2.0",
     "preact-router": "4.1.2",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
