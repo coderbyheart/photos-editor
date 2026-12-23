@@ -26,7 +26,7 @@
     "@bifravst/from-env": "4.0.1",
     "@coderbyheart/oxlint-config": "1.0.1",
     "@preact/preset-vite": "2.10.6",
-    "@swc/core": "1.16.31",
+    "@swc/core": "1.16.32",
     "@types/js-yaml": "4.0.9",
     "@types/leaflet": "1.9.23",
     "@types/node": "26.6.12",
