@@ -37,7 +37,7 @@
     "leaflet": "1.9.4",
     "lint-staged": "17.6.3",
     "nodemon": "3.1.14",
-    "oxfmt": "0.81.0",
+    "oxfmt": "0.84.0",
     "oxlint": "1.96.0",
     "preact": "11.2.0",
     "preact-router": "4.1.2",
